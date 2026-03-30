@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/sync-results",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/matchday-emails",
+      "schedule": "0 23 * * *"
+    }
+  ]
+}
