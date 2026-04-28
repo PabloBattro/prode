@@ -5,7 +5,7 @@ import LeaderboardClient from "./leaderboard-client";
 export default async function LeaderboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login");
+  if (!user) redirect("/login");
 
   const { data: rankings } = await supabase
     .from("rankings")

@@ -5,7 +5,7 @@ import Link from "next/link";
 export default async function HomePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login");
+  if (!user) redirect("/login");
 
   const { data: member } = await supabase
     .from("league_members")
@@ -19,9 +19,9 @@ export default async function HomePage() {
     .eq("user_id", user.id)
     .single();
 
-  const { data: totalUsers } = await supabase
-    .from("rankings")
-    .select("user_id", { count: "exact" });
+  const { count: totalUsers } = await supabase
+    .from("profiles")
+    .select("*", { count: "exact", head: true });
 
   // Today's matches
   const today = new Date();
@@ -95,7 +95,7 @@ export default async function HomePage() {
           <div>
             <p className="text-xs text-muted-foreground uppercase tracking-widest">Your rank</p>
             <p className="text-5xl font-bold text-lime">#{myRanking.rank}</p>
-            <p className="text-xs text-muted-foreground mt-1">of {totalUsers?.length ?? "—"} players</p>
+            <p className="text-xs text-muted-foreground mt-1">of {totalUsers ?? "—"} players</p>
           </div>
           <div className="text-right space-y-1">
             <div>

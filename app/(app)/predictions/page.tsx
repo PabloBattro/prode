@@ -5,7 +5,7 @@ import PredictionsClient from "./predictions-client";
 export default async function PredictionsPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login");
+  if (!user) redirect("/login");
 
   // Check paid status
   const { data: member } = await supabase

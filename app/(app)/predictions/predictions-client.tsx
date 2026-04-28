@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { ConfidenceLevel } from "@/types";
 
 interface Match {
@@ -52,24 +52,30 @@ export default function PredictionsClient({ grouped, predictions: initial, userI
   );
   const [take, setTake] = useState<{ matchId: string; text: string } | null>(null);
   const [loadingTake, setLoadingTake] = useState<string | null>(null);
+  const saveTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const supabase = createClient();
 
   const handleScore = useCallback(
-    async (matchId: string, side: "home" | "away", value: string) => {
+    (matchId: string, side: "home" | "away", value: string) => {
       const num = parseInt(value) || 0;
       const updated = { ...predictions[matchId], [side]: num };
       setPredictions((prev) => ({ ...prev, [matchId]: updated }));
 
-      await supabase.from("predictions").upsert(
-        {
-          user_id: userId,
-          match_id: matchId,
-          home_score: updated.home,
-          away_score: updated.away,
-        },
-        { onConflict: "user_id,match_id" }
-      );
+      if (saveTimers.current[matchId]) {
+        clearTimeout(saveTimers.current[matchId]);
+      }
+      saveTimers.current[matchId] = setTimeout(() => {
+        supabase.from("predictions").upsert(
+          {
+            user_id: userId,
+            match_id: matchId,
+            home_score: updated.home,
+            away_score: updated.away,
+          },
+          { onConflict: "user_id,match_id" }
+        );
+      }, 400);
     },
     [predictions, supabase, userId]
   );
